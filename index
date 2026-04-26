@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeRoute — Build Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --n:#0B1936;--n2:#182D5C;--a:#F5A623;--al:#FEF3DC;
+  --bg:#EDF1F9;--w:#FFFFFF;
+  --b1:#E2E8F4;--b2:#C8D3E8;
+  --t1:#111827;--t2:#4B5C78;--t3:#8899B3;
+  --g:#1A9E6B;--r:#D94F47;--bl:#2E6FD4;
+  --radius:10px;--radius-sm:7px;
+}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--t1);display:flex;min-height:100vh;font-size:14px;line-height:1.5;}
+aside{width:228px;background:var(--n);position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;z-index:99;}
+.logo{padding:22px 18px 16px;border-bottom:1px solid rgba(255,255,255,.08);}
+.logo-name{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:800;color:var(--a);letter-spacing:.5px;}
+.logo-sub{font-size:11px;color:rgba(255,255,255,.35);margin-top:2px;}
+nav{padding:10px 0;flex:1;overflow-y:auto;}
+.nav-label{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.25);padding:12px 18px 5px;}
+.nav-btn{width:100%;display:flex;align-items:center;gap:9px;padding:9px 18px;background:none;border:none;border-left:3px solid transparent;color:rgba(255,255,255,.5);font-family:'Nunito',sans-serif;font-size:13px;font-weight:600;cursor:pointer;text-align:left;transition:all .15s;}
+.nav-btn:hover{color:rgba(255,255,255,.85);background:rgba(255,255,255,.04);}
+.nav-btn.active{color:var(--a);border-left-color:var(--a);background:rgba(245,166,35,.08);}
+.nav-num{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0;transition:all .15s;}
+.nav-btn.active .nav-num{background:var(--a);color:var(--n);}
+.sidebar-foot{padding:14px 18px;border-top:1px solid rgba(255,255,255,.08);}
+.itch-pill{display:inline-block;background:var(--a);color:var(--n);font-weight:800;padding:3px 10px;border-radius:10px;font-size:13px;margin-top:4px;}
+main{margin-left:228px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+.phase-header{background:var(--w);border-bottom:1px solid var(--b1);padding:16px 28px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:50;}
+.ph-circle{width:38px;height:38px;border-radius:50%;background:var(--n);color:var(--a);font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ph-title{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;color:var(--n);text-transform:uppercase;letter-spacing:.3px;}
+.ph-sub{font-size:12px;color:var(--t2);margin-top:1px;}
+.ph-tag{margin-left:auto;background:var(--al);color:#8B5C00;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;padding:4px 12px;border-radius:20px;white-space:nowrap;}
+.content-wrap{padding:22px 28px;flex:1;}
+.phase-content{display:none;}.phase-content.active{display:block;}
+.card{background:var(--w);border:1px solid var(--b1);border-radius:var(--radius);padding:18px;margin-bottom:14px;}
+.card-lbl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1.2px;color:var(--t3);margin-bottom:12px;}
+.section-title{font-family:'Barlow',sans-serif;font-size:13px;font-weight:800;color:var(--n);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;}
+.problem-card{background:var(--n);border-radius:var(--radius);padding:22px;margin-bottom:14px;border-left:4px solid var(--a);}
+.problem-q{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;color:var(--a);margin-bottom:10px;}
+.problem-desc{font-size:13px;color:rgba(255,255,255,.78);line-height:1.75;}
+.score-tile{background:var(--bg);border:1px solid var(--b1);border-radius:var(--radius-sm);padding:14px 10px;text-align:center;}
+.score-l{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--t3);margin-bottom:6px;}
+.score-v{font-family:'Barlow Condensed',sans-serif;font-size:42px;font-weight:800;color:var(--n);line-height:1;}
+.score-tile.hl{background:var(--n);border-color:var(--n);}
+.score-tile.hl .score-l{color:rgba(255,255,255,.45);}
+.score-tile.hl .score-v{color:var(--a);}
+.persona-card{background:var(--w);border:1px solid var(--b1);border-radius:var(--radius);padding:16px;}
+.p-head{display:flex;align-items:center;gap:11px;margin-bottom:12px;}
+.p-ava{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.p-name{font-family:'Barlow',sans-serif;font-size:15px;font-weight:700;color:var(--n);}
+.p-type{font-size:11px;color:var(--t3);}
+.pain{background:#FFF5F5;border:1px solid #FECACA;border-radius:6px;padding:8px 10px;font-size:12px;color:#991B1B;margin-bottom:6px;}
+.want{background:#F0FDF4;border:1px solid #BBF7D0;border-radius:6px;padding:8px 10px;font-size:12px;color:#14532D;}
+.sprint-row{display:flex;align-items:center;margin-bottom:10px;gap:0;}
+.sprint-meta{width:96px;flex-shrink:0;padding-right:14px;}
+.sprint-n{font-weight:800;font-size:12px;color:var(--n);}
+.sprint-w{font-size:10px;color:var(--t3);}
+.sprint-fill{height:38px;border-radius:6px;display:flex;align-items:center;padding:0 14px;font-size:12px;font-weight:700;color:white;flex:1;}
+.milestone{background:var(--w);border:1px solid var(--b1);border-radius:var(--radius);padding:16px;border-top:4px solid var(--n);}
+.ms-week{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;color:var(--n);}
+.ms-name{font-weight:800;font-size:14px;color:var(--n);margin:4px 0;}
+.ms-desc{font-size:12px;color:var(--t3);}
+.wf-tabs{display:flex;border-bottom:2px solid var(--b1);margin-bottom:18px;}
+.wf-t{padding:8px 18px;font-size:13px;font-weight:700;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s;}
+.wf-t.active{color:var(--n);border-bottom-color:var(--a);}
+.wf-panel{display:none;}.wf-panel.active{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:flex-start;}
+.wf-phone{background:white;border:2px solid var(--n);border-radius:22px;overflow:hidden;flex-shrink:0;}
+.wf-top-bar{background:var(--n);height:28px;display:flex;align-items:center;padding:0 12px;gap:6px;}
+.wf-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3);}
+.proto-wrap{display:flex;gap:24px;align-items:flex-start;}
+.proto-device{width:220px;border:3px solid var(--n);border-radius:30px;overflow:hidden;flex-shrink:0;background:var(--bg);}
+.proto-notch{background:var(--n);height:22px;display:flex;justify-content:center;align-items:flex-end;padding-bottom:3px;}
+.proto-notch-cut{width:55px;height:14px;background:var(--n);border-radius:0 0 8px 8px;}
+.screen-nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+.screen-btn{padding:7px 13px;background:var(--w);border:1px solid var(--b1);border-radius:6px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;cursor:pointer;color:var(--t2);transition:all .15s;}
+.screen-btn.active{background:var(--n);color:var(--a);border-color:var(--n);}
+.proto-screen{display:none;}.proto-screen.active{display:block;}
+.tech-row{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--bg);border:1px solid var(--b1);border-radius:7px;margin-bottom:8px;}
+.tech-badge{width:34px;height:34px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;flex-shrink:0;color:white;}
+.tech-nm{font-weight:800;font-size:13px;color:var(--n);}
+.tech-why{font-size:11px;color:var(--t3);}
+.fi{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--b1);}
+.fi:last-child{border-bottom:none;}
+.fi-dot{width:10px;height:10px;border-radius:50%;margin-top:3px;flex-shrink:0;}
+.fi-name{font-weight:800;font-size:13px;color:var(--n);}
+.fi-desc{font-size:11px;color:var(--t3);margin-top:2px;}
+.ptag{margin-left:auto;flex-shrink:0;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;padding:3px 8px;border-radius:10px;}
+.mtile{background:var(--bg);border:1px solid var(--b1);border-radius:7px;padding:14px;text-align:center;}
+.mv{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:800;color:var(--n);}
+.ml{font-size:10px;color:var(--t3);margin-top:2px;}
+.act-btns{display:flex;gap:10px;margin-top:20px;}
+.btn{padding:10px 22px;border-radius:7px;font-family:'Barlow',sans-serif;font-size:13px;font-weight:700;cursor:pointer;border:none;transition:all .15s;letter-spacing:.2px;}
+.btn-p{background:var(--n);color:white;}.btn-p:hover{background:var(--n2);}
+.btn-o{background:transparent;color:var(--n);border:1px solid var(--b2);}.btn-o:hover{background:var(--bg);}
+@keyframes pulse{0%,100%{r:14;opacity:.15;}50%{r:18;opacity:.08;}}
+.pr{animation:pulse 1.8s ease-in-out infinite;}
+</style>
+</head>
+<body>
+<aside>
+  <div class="logo">
+    <div class="logo-name">SafeRoute</div>
+    <div class="logo-sub">School Bus Tracking — Build Plan</div>
+  </div>
+  <nav>
+    <div class="nav-label">Build Phases</div>
+    <button class="nav-btn active" onclick="showPhase(0,this)"><span class="nav-num">1</span> Planning</button>
+    <button class="nav-btn" onclick="showPhase(1,this)"><span class="nav-num">2</span> Implementation Plan</button>
+    <button class="nav-btn" onclick="showPhase(2,this)"><span class="nav-num">3</span> Wireframing</button>
+    <button class="nav-btn" onclick="showPhase(3,this)"><span class="nav-num">4</span> Prototyping</button>
+    <button class="nav-btn" onclick="showPhase(4,this)"><span class="nav-num">5</span> Tech Stack</button>
+    <button class="nav-btn" onclick="showPhase(5,this)"><span class="nav-num">6</span> Building MVP</button>
+  </nav>
+  <div class="sidebar-foot">
+    <div style="font-size:10px;color:rgba(255,255,255,.3);">ITCH Score</div>
+    <div class="itch-pill">75.6 / 100</div>
+    <div style="font-size:10px;color:rgba(255,255,255,.2);margin-top:5px;">Transportation · High Priority</div>
+  </div>
+</aside>
+
+<main>
+  <div class="phase-header">
+    <div class="ph-circle" id="ph-num">1</div>
+    <div>
+      <div class="ph-title" id="ph-title">Planning</div>
+      <div class="ph-sub" id="ph-sub">Problem analysis, personas &amp; market opportunity</div>
+    </div>
+    <div class="ph-tag" id="ph-tag">Week 0</div>
+  </div>
+
+  <div class="content-wrap">
+
+  <!-- PHASE 1: PLANNING -->
+  <div class="phase-content active" id="phase-0">
+    <div class="problem-card">
+      <div class="problem-q">Why don't parents get real-time visibility when school buses run late?</div>
+      <div class="problem-desc">Parents experience extreme anxiety when their children's school buses run late without any communication explaining delays or confirming student safety. They want GPS-tracked transportation with live interior cabin video feeds and automated arrival notifications to eliminate uncertainty about child whereabouts.</div>
+    </div>
+    <div class="card-lbl">Problem Validation Scores</div>
+    <div class="g5" style="margin-bottom:14px;">
+      <div class="score-tile"><div class="score-l">Severity</div><div class="score-v">8</div></div>
+      <div class="score-tile"><div class="score-l">Whitespace</div><div class="score-v">8</div></div>
+      <div class="score-tile"><div class="score-l">Frequency</div><div class="score-v">6.5</div></div>
+      <div class="score-tile"><div class="score-l">TAM Score</div><div class="score-v">80</div></div>
+      <div class="score-tile hl"><div class="score-l">ITCH Score</div><div class="score-v">75.6</div></div>
+    </div>
+    <div class="card-lbl">User Personas</div>
+    <div class="g3" style="margin-bottom:14px;">
+      <div class="persona-card">
+        <div class="p-head"><div class="p-ava" style="background:#FEF3DC;">🧑‍👧</div><div><div class="p-name">Priya Sharma</div><div class="p-type">Working Parent, 34</div></div></div>
+        <div class="pain">❌ Doesn't know when bus arrives. Misses work calls waiting outside.</div>
+        <div class="want">✓ Wants real-time GPS + 10-min arrival alert on phone</div>
+      </div>
+      <div class="persona-card">
+        <div class="p-head"><div class="p-ava" style="background:#EEF2FF;">👩‍💼</div><div><div class="p-name">Rina Verma</div><div class="p-type">School Admin, 45</div></div></div>
+        <div class="pain">❌ Gets 40+ parent calls on delay days. No mass-notify system exists.</div>
+        <div class="want">✓ Wants one-click broadcast + driver communication tools</div>
+      </div>
+      <div class="persona-card">
+        <div class="p-head"><div class="p-ava" style="background:#F0FDF4;">🚌</div><div><div class="p-name">Suresh Kumar</div><div class="p-type">Bus Driver, 52</div></div></div>
+        <div class="pain">❌ Gets interrupted by parent calls while driving. Safety risk.</div>
+        <div class="want">✓ Simple app showing route + student list. Zero distractions.</div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="card-lbl">Market Opportunity</div>
+        <div class="g3" style="margin-bottom:0;">
+          <div class="mtile"><div class="mv">₹4,200 Cr</div><div class="ml">India School Transport TAM</div></div>
+          <div class="mtile"><div class="mv">1.2M+</div><div class="ml">School Buses in India</div></div>
+          <div class="mtile"><div class="mv">~12%</div><div class="ml">Digital Penetration</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-lbl">Competitive Gap — Whitespace Score 8/10</div>
+        <div style="font-size:13px;color:var(--t2);line-height:1.75;">Existing solutions like <strong>Trackschoolbus</strong> cost ₹500–2,000/bus/month targeting only large chains. <strong>No affordable, parent-first solution</strong> exists for Tier 2/3 cities like Nagpur. This is our entry point.</div>
+      </div>
+    </div>
+    <div class="act-btns">
+      <button class="btn btn-p" onclick="showPhase(1,document.querySelectorAll('.nav-btn')[1])">Next: Implementation Plan →</button>
+    </div>
+  </div>
+
+  <!-- PHASE 2: IMPLEMENTATION PLAN -->
+  <div class="phase-content" id="phase-1">
+    <div class="card">
+      <div class="card-lbl">Sprint Roadmap — 12-Week Plan to MVP</div>
+      <div class="sprint-row"><div class="sprint-meta"><div class="sprint-n">Sprint 1</div><div class="sprint-w">Week 1–2</div></div><div class="sprint-fill" style="background:var(--n);">Foundation — DB, Auth, API Skeleton</div></div>
+      <div class="sprint-row"><div class="sprint-meta"><div class="sprint-n">Sprint 2</div><div class="sprint-w">Week 3–4</div></div><div class="sprint-fill" style="background:#1A4A8A;">GPS Backend + Google Maps Integration</div></div>
+      <div class="sprint-row"><div class="sprint-meta"><div class="sprint-n">Sprint 3</div><div class="sprint-w">Week 5–6</div></div><div class="sprint-fill" style="background:#C17A12;">Parent App — Live Map, ETA, Delay Alerts</div></div>
+      <div class="sprint-row"><div class="sprint-meta"><div class="sprint-n">Sprint 4</div><div class="sprint-w">Week 7–8</div></div><div class="sprint-fill" style="background:var(--g);">Driver App + Push Notifications + Admin Panel</div></div>
+      <div class="sprint-row"><div class="sprint-meta"><div class="sprint-n">Sprint 5</div><div class="sprint-w">Week 9–10</div></div><div class="sprint-fill" style="background:#7C3AED;">QA Testing + Pilot with 1 Nagpur School</div></div>
+      <div class="sprint-row" style="margin-bottom:0;"><div class="sprint-meta"><div class="sprint-n">Sprint 6</div><div class="sprint-w">Week 11–12</div></div><div class="sprint-fill" style="background:var(--r);">Bug Fixes + App Store Submission + Launch</div></div>
+    </div>
+    <div class="card-lbl">Key Milestones</div>
+    <div class="g3">
+      <div class="milestone" style="border-top-color:var(--n);"><div class="ms-week" style="color:var(--n);">Week 2</div><div class="ms-name">Backend Ready</div><div class="ms-desc">API live, DB seeded, auth working, GPS endpoint accepting real coordinates.</div></div>
+      <div class="milestone" style="border-top-color:var(--a);"><div class="ms-week" style="color:var(--a);">Week 6</div><div class="ms-name">Alpha Build</div><div class="ms-desc">Parent can see bus on live map. Full delay notification flow working end-to-end.</div></div>
+      <div class="milestone" style="border-top-color:var(--g);"><div class="ms-week" style="color:var(--g);">Week 12</div><div class="ms-name">MVP Launch</div><div class="ms-desc">Live with pilot school in Nagpur. 50+ parents onboarded. Feedback loop running.</div></div>
+    </div>
+    <div class="card">
+      <div class="card-lbl">Resource Plan</div>
+      <div class="g4" style="margin-bottom:0;">
+        <div class="mtile"><div class="mv">1</div><div class="ml">Full-stack developer (you)</div></div>
+        <div class="mtile"><div class="mv">1</div><div class="ml">UI/UX freelancer (part-time)</div></div>
+        <div class="mtile"><div class="mv">~₹3,200</div><div class="ml">/month infra cost</div></div>
+        <div class="mtile"><div class="mv">12 wk</div><div class="ml">To MVP launch</div></div>
+      </div>
+    </div>
+    <div class="act-btns">
+      <button class="btn btn-o" onclick="showPhase(0,document.querySelectorAll('.nav-btn')[0])">← Back</button>
+      <button class="btn btn-p" onclick="showPhase(2,document.querySelectorAll('.nav-btn')[2])">Next: Wireframing →</button>
+    </div>
+  </div>
+
+  <!-- PHASE 3: WIREFRAMING -->
+  <div class="phase-content" id="phase-2">
+    <div class="card-lbl">Key Screens — Low-Fidelity Wireframes</div>
+    <div class="wf-tabs">
+      <div class="wf-t active" onclick="showWF(0,this)">Parent Map View</div>
+      <div class="wf-t" onclick="showWF(1,this)">Notifications</div>
+      <div class="wf-t" onclick="showWF(2,this)">Driver App</div>
+      <div class="wf-t" onclick="showWF(3,this)">Admin Dashboard</div>
+    </div>
+
+    <!-- WF 0 -->
+    <div class="wf-panel active" id="wf-0">
+      <div class="wf-phone" style="width:178px;">
+        <div class="wf-top-bar"><div style="font-size:9px;color:rgba(255,255,255,.6);font-weight:700;">9:41</div><div style="margin-left:auto;display:flex;gap:4px;"><div class="wf-dot"></div><div class="wf-dot"></div><div class="wf-dot"></div></div></div>
+        <div style="background:var(--n);padding:9px 12px;display:flex;align-items:center;gap:6px;"><div style="width:8px;height:8px;border-radius:50%;background:var(--a);"></div><div style="font-size:11px;font-weight:800;color:var(--a);font-family:'Barlow Condensed',sans-serif;">SAFEROUTE</div><div style="margin-left:auto;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.12);"></div></div>
+        <svg width="174" height="210" viewBox="0 0 174 210" style="display:block;">
+          <rect width="174" height="210" fill="#E4EAF5"/>
+          <line x1="0" y1="105" x2="174" y2="105" stroke="#fff" stroke-width="7"/>
+          <line x1="87" y1="0" x2="87" y2="210" stroke="#fff" stroke-width="7"/>
+          <line x1="0" y1="58" x2="174" y2="58" stroke="#EEF2F9" stroke-width="3"/>
+          <line x1="0" y1="158" x2="174" y2="158" stroke="#EEF2F9" stroke-width="3"/>
+          <line x1="42" y1="0" x2="42" y2="210" stroke="#EEF2F9" stroke-width="3"/>
+          <line x1="132" y1="0" x2="132" y2="210" stroke="#EEF2F9" stroke-width="3"/>
+          <rect x="5" y="5" width="32" height="47" rx="3" fill="#CDD7EB" opacity=".8"/>
+          <rect x="47" y="5" width="35" height="47" rx="3" fill="#CDD7EB" opacity=".8"/>
+          <rect x="5" y="63" width="32" height="37" rx="3" fill="#CDD7EB" opacity=".8"/>
+          <rect x="92" y="5" width="34" height="47" rx="3" fill="#CDD7EB" opacity=".8"/>
+          <rect x="137" y="63" width="32" height="37" rx="3" fill="#CDD7EB" opacity=".8"/>
+          <rect x="92" y="63" width="34" height="37" rx="3" fill="#CDD7EB" opacity=".8"/>
+          <rect x="5" y="110" width="32" height="40" rx="3" fill="#CDD7EB" opacity=".8"/>
+          <rect x="47" y="110" width="35" height="40" rx="3" fill="#CDD7EB" opacity=".8"/>
+          <rect x="92" y="110" width="34" height="40" rx="3" fill="#CDD7EB" opacity=".8"/>
+          <rect x="137" y="110" width="32" height="40" rx="3" fill="#CDD7EB" opacity=".8"/>
+          <rect x="5" y="163" width="32" height="42" rx="3" fill="#CDD7EB" opacity=".8"/>
+          <rect x="47" y="163" width="35" height="42" rx="3" fill="#CDD7EB" opacity=".8"/>
+          <rect x="92" y="163" width="34" height="42" rx="3" fill="#CDD7EB" opacity=".8"/>
+          <rect x="137" y="163" width="32" height="42" rx="3" fill="#CDD7EB" opacity=".8"/>
+          <circle cx="87" cy="58" r="10" fill="#2E6FD4"/>
+          <text x="87" y="62" text-anchor="middle" font-size="9" fill="white" font-weight="900">S</text>
+          <path d="M68 158 Q75 135 80 112 Q84 85 87 68" stroke="#F5A623" stroke-width="2" fill="none" stroke-dasharray="5 3"/>
+          <circle class="pr" cx="68" cy="158" r="14" fill="#F5A623"/>
+          <g id="bus-g"><circle cx="68" cy="158" r="9" fill="#F5A623"/><text x="68" y="162" text-anchor="middle" font-size="9" fill="white" font-weight="900">B</text></g>
+          <circle cx="153" cy="163" r="8" fill="#D94F47"/>
+          <text x="153" y="167" text-anchor="middle" font-size="8" fill="white" font-weight="900">H</text>
+        </svg>
+        <div style="background:white;padding:10px 12px;border-top:1px solid var(--b1);">
+          <div style="font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--t3);">Bus #12 · Aryan's Route</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:5px;">
+            <div><div style="font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:800;color:var(--n);line-height:1;">8 min</div><div style="font-size:9px;color:var(--t3);">to your stop</div></div>
+            <div style="text-align:right;"><div style="font-size:10px;font-weight:800;color:var(--g);">● On Time</div><div style="font-size:9px;color:var(--t3);">2 stops away</div></div>
+          </div>
+        </div>
+        <div style="background:var(--n);padding:7px 12px;display:flex;justify-content:space-around;">
+          <div style="text-align:center;"><div style="font-size:14px;">🗺️</div><div style="font-size:8px;color:var(--a);font-weight:800;">Map</div></div>
+          <div style="text-align:center;"><div style="font-size:14px;">🔔</div><div style="font-size:8px;color:rgba(255,255,255,.35);">Alerts</div></div>
+          <div style="text-align:center;"><div style="font-size:14px;">👤</div><div style="font-size:8px;color:rgba(255,255,255,.35);">Profile</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="section-title">Parent Map View</div>
+        <div style="font-size:13px;color:var(--t2);line-height:1.8;margin-bottom:14px;">The primary screen parents open every morning. Shows live bus position on a map with a pulsing amber marker. ETA in minutes is the hero information — removes the core anxiety immediately.</div>
+        <div class="card" style="margin-bottom:10px;">
+          <div class="card-lbl">Screen Elements</div>
+          <div class="fi"><div class="fi-dot" style="background:var(--a);"></div><div><div class="fi-name">Pulsing GPS bus marker</div><div class="fi-desc">Updates every 5 seconds via WebSocket</div></div></div>
+          <div class="fi"><div class="fi-dot" style="background:var(--bl);"></div><div><div class="fi-name">School marker (S)</div><div class="fi-desc">Shows bus destination at a glance</div></div></div>
+          <div class="fi"><div class="fi-dot" style="background:var(--r);"></div><div><div class="fi-name">Home marker (H)</div><div class="fi-desc">Parent's registered pickup/drop stop</div></div></div>
+          <div class="fi" style="border:none;"><div class="fi-dot" style="background:var(--g);"></div><div><div class="fi-name">ETA bottom card</div><div class="fi-desc">Minutes, On Time/Delayed badge, stops remaining</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WF 1 -->
+    <div class="wf-panel" id="wf-1">
+      <div class="wf-phone" style="width:178px;">
+        <div class="wf-top-bar"><div style="font-size:9px;color:rgba(255,255,255,.6);font-weight:700;">9:41</div></div>
+        <div style="background:var(--n);padding:9px 12px;"><div style="font-size:11px;font-weight:800;color:var(--a);font-family:'Barlow Condensed',sans-serif;">NOTIFICATIONS</div></div>
+        <div style="padding:10px;background:#F4F7FB;min-height:300px;">
+          <div style="background:var(--al);border:1px solid #F5A623;border-radius:7px;padding:8px 10px;margin-bottom:7px;"><div style="font-size:9px;font-weight:900;color:#8B5C00;margin-bottom:3px;">⚠️ DELAY ALERT</div><div style="font-size:10px;font-weight:700;color:var(--n);">Bus #12 is 12 min late</div><div style="font-size:9px;color:var(--t3);">Traffic on Wardha Rd · 9:34 AM</div></div>
+          <div style="background:white;border:1px solid var(--b1);border-radius:7px;padding:8px 10px;margin-bottom:7px;"><div style="font-size:9px;font-weight:900;color:var(--g);margin-bottom:3px;">✓ BOARDED</div><div style="font-size:10px;font-weight:700;color:var(--n);">Aryan boarded the bus</div><div style="font-size:9px;color:var(--t3);">Stop 4 · 9:12 AM</div></div>
+          <div style="background:white;border:1px solid var(--b1);border-radius:7px;padding:8px 10px;margin-bottom:7px;"><div style="font-size:9px;font-weight:900;color:var(--bl);margin-bottom:3px;">ℹ️ ROUTE UPDATE</div><div style="font-size:10px;font-weight:700;color:var(--n);">New route due to road work</div><div style="font-size:9px;color:var(--t3);">School Admin · Yesterday</div></div>
+          <div style="background:white;border:1px solid var(--b1);border-radius:7px;padding:8px 10px;"><div style="font-size:9px;font-weight:900;color:var(--g);margin-bottom:3px;">✓ ARRIVED</div><div style="font-size:10px;font-weight:700;color:var(--n);">Bus at DPS Kamptee</div><div style="font-size:9px;color:var(--t3);">9:15 AM · Yesterday</div></div>
+        </div>
+        <div style="background:var(--n);padding:7px 12px;display:flex;justify-content:space-around;">
+          <div style="text-align:center;"><div style="font-size:14px;">🗺️</div><div style="font-size:8px;color:rgba(255,255,255,.35);">Map</div></div>
+          <div style="text-align:center;"><div style="font-size:14px;">🔔</div><div style="font-size:8px;color:var(--a);font-weight:800;">Alerts</div></div>
+          <div style="text-align:center;"><div style="font-size:14px;">👤</div><div style="font-size:8px;color:rgba(255,255,255,.35);">Profile</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="section-title">Notification Center</div>
+        <div style="font-size:13px;color:var(--t2);line-height:1.8;margin-bottom:14px;">Push + in-app notifications sorted by recency. Color-coded by urgency: amber = delay, green = confirmation, blue = informational. Solves core parent need — zero uncertainty.</div>
+        <div class="card">
+          <div class="card-lbl">Notification Types</div>
+          <div style="font-size:12px;">
+            <div style="padding:6px 0;border-bottom:1px solid var(--b1);color:var(--t2);"><strong style="color:#8B5C00;">⚠️ Delay Alert</strong> — Auto-triggered when ETA exceeds schedule by &gt;5 min</div>
+            <div style="padding:6px 0;border-bottom:1px solid var(--b1);color:var(--t2);"><strong style="color:var(--g);">✓ Boarding Confirmed</strong> — Driver marks roll call; child is on the bus</div>
+            <div style="padding:6px 0;border-bottom:1px solid var(--b1);color:var(--t2);"><strong style="color:var(--bl);">ℹ️ Route Change</strong> — Admin broadcasts for road closures or diversions</div>
+            <div style="padding:6px 0;color:var(--t2);"><strong style="color:var(--g);">✓ Arrived at School</strong> — Bus successfully reached destination</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WF 2 -->
+    <div class="wf-panel" id="wf-2">
+      <div class="wf-phone" style="width:178px;">
+        <div class="wf-top-bar"><div style="font-size:9px;color:rgba(255,255,255,.6);font-weight:700;">9:41</div></div>
+        <div style="background:#1A9E6B;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;"><div style="font-size:10px;font-weight:800;color:white;font-family:'Barlow Condensed',sans-serif;">DRIVER — BUS #12</div><div style="background:rgba(255,255,255,.2);border-radius:10px;padding:2px 7px;font-size:9px;color:white;font-weight:700;">● LIVE</div></div>
+        <div style="background:#F0F9F5;padding:9px 12px;border-bottom:1px solid var(--b1);"><div style="font-size:9px;color:var(--t3);font-weight:800;">TODAY'S ROUTE</div><div style="font-size:11px;font-weight:800;color:var(--n);margin-top:2px;">Kamptee → 5 stops → DPS</div></div>
+        <div style="padding:8px;">
+          <div style="font-size:9px;font-weight:800;color:var(--t3);margin-bottom:6px;">STOP MANIFEST</div>
+          <div style="display:flex;align-items:center;gap:7px;background:var(--al);border-radius:6px;padding:7px 8px;margin-bottom:4px;"><div style="width:18px;height:18px;border-radius:50%;background:var(--a);color:white;font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center;">1</div><div><div style="font-size:10px;font-weight:800;color:var(--n);">Kamptee Chowk</div><div style="font-size:9px;color:var(--t3);">2 students · Done</div></div><div style="margin-left:auto;font-size:9px;font-weight:800;color:var(--g);">✓</div></div>
+          <div style="display:flex;align-items:center;gap:7px;background:white;border:1.5px solid var(--n);border-radius:6px;padding:7px 8px;margin-bottom:4px;"><div style="width:18px;height:18px;border-radius:50%;background:var(--n);color:var(--a);font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center;">2</div><div><div style="font-size:10px;font-weight:800;color:var(--n);">Wardha Road</div><div style="font-size:9px;color:var(--t3);">3 students · CURRENT</div></div><div style="margin-left:auto;font-size:9px;font-weight:800;color:var(--n);">Now</div></div>
+          <div style="display:flex;align-items:center;gap:7px;background:white;border:1px solid var(--b1);border-radius:6px;padding:7px 8px;margin-bottom:4px;opacity:.55;"><div style="width:18px;height:18px;border-radius:50%;background:var(--bg);color:var(--t3);font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center;">3</div><div><div style="font-size:10px;color:var(--t2);">Sitabuldi · 1 student</div></div></div>
+          <div style="display:flex;align-items:center;gap:7px;background:white;border:1px solid var(--b1);border-radius:6px;padding:7px 8px;opacity:.3;"><div style="width:18px;height:18px;border-radius:50%;background:var(--bg);color:var(--t3);font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center;">4</div><div><div style="font-size:10px;color:var(--t2);">Ramdaspeth · 2 students</div></div></div>
+        </div>
+        <div style="padding:8px 10px;border-top:1px solid var(--b1);display:flex;gap:6px;"><div style="flex:1;background:var(--g);border-radius:6px;padding:8px;text-align:center;font-size:10px;font-weight:800;color:white;">MARK ARRIVED</div><div style="width:40px;background:var(--r);border-radius:6px;padding:8px;text-align:center;font-size:10px;font-weight:800;color:white;">SOS</div></div>
+      </div>
+      <div>
+        <div class="section-title">Driver App</div>
+        <div style="font-size:13px;color:var(--t2);line-height:1.8;margin-bottom:14px;">Ultra-simple interface with big tap targets. Distinct green theme differentiates from the parent app. Drivers never need to call anyone — system handles parent communication automatically.</div>
+        <div class="card">
+          <div class="card-lbl">Driver UX Principles</div>
+          <div style="font-size:12px;color:var(--t2);">
+            <div style="padding:5px 0;border-bottom:1px solid var(--b1);">🎯 One action per screen — no cognitive load while driving</div>
+            <div style="padding:5px 0;border-bottom:1px solid var(--b1);">👆 44px minimum tap targets — thumb-friendly</div>
+            <div style="padding:5px 0;border-bottom:1px solid var(--b1);">🔴 One-tap SOS → auto-alerts school admin + parents</div>
+            <div style="padding:5px 0;">🔇 Works silently — zero distraction from driving</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WF 3 -->
+    <div class="wf-panel" id="wf-3">
+      <div class="wf-phone" style="width:280px;">
+        <div class="wf-top-bar"><div style="font-size:9px;color:rgba(255,255,255,.6);font-weight:700;">Admin Web Dashboard</div></div>
+        <div style="background:#2E6FD4;padding:9px 12px;"><div style="font-size:10px;font-weight:800;color:white;font-family:'Barlow Condensed',sans-serif;">DPS KAMPTEE — FLEET OVERVIEW</div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:8px;background:#EEF3FF;">
+          <div style="background:white;border-radius:6px;padding:8px;text-align:center;border:1px solid var(--b1);"><div style="font-size:20px;font-weight:800;color:var(--g);">4</div><div style="font-size:8px;color:var(--t3);">On Time</div></div>
+          <div style="background:white;border-radius:6px;padding:8px;text-align:center;border:1px solid var(--al);"><div style="font-size:20px;font-weight:800;color:var(--a);">1</div><div style="font-size:8px;color:var(--t3);">Delayed</div></div>
+          <div style="background:white;border-radius:6px;padding:8px;text-align:center;border:1px solid var(--b1);"><div style="font-size:20px;font-weight:800;color:var(--t3);">2</div><div style="font-size:8px;color:var(--t3);">Idle</div></div>
+        </div>
+        <div style="padding:0 8px 8px;">
+          <div style="font-size:9px;font-weight:800;color:var(--t3);margin:4px 0;">BUS STATUS</div>
+          <div style="display:flex;align-items:center;gap:6px;padding:7px 8px;background:white;border-radius:6px;margin-bottom:4px;border:1px solid var(--b1);"><div style="width:7px;height:7px;border-radius:50%;background:var(--g);"></div><div style="font-size:10px;font-weight:700;">Bus #12 — Suresh Kumar</div><div style="margin-left:auto;font-size:9px;color:var(--g);font-weight:700;">On Time</div></div>
+          <div style="display:flex;align-items:center;gap:6px;padding:7px 8px;background:var(--al);border-radius:6px;margin-bottom:4px;border:1px solid #F5A623;"><div style="width:7px;height:7px;border-radius:50%;background:var(--a);"></div><div style="font-size:10px;font-weight:700;">Bus #7 — Ramesh Patil</div><div style="margin-left:auto;font-size:9px;color:#8B5C00;font-weight:700;">+12 min</div></div>
+          <div style="display:flex;align-items:center;gap:6px;padding:7px 8px;background:white;border-radius:6px;border:1px solid var(--b1);"><div style="width:7px;height:7px;border-radius:50%;background:var(--g);"></div><div style="font-size:10px;font-weight:700;">Bus #3 — Ajay Singh</div><div style="margin-left:auto;font-size:9px;color:var(--g);font-weight:700;">On Time</div></div>
+        </div>
+        <div style="padding:8px;border-top:1px solid var(--b1);"><div style="background:#2E6FD4;border-radius:7px;padding:9px;text-align:center;font-size:10px;font-weight:800;color:white;cursor:pointer;">📢 BROADCAST DELAY ALERT TO ALL PARENTS</div></div>
+      </div>
+      <div>
+        <div class="section-title">Admin Dashboard</div>
+        <div style="font-size:13px;color:var(--t2);line-height:1.8;margin-bottom:14px;">Web dashboard for school admin. Entire fleet on one screen. One-click broadcast eliminates the 40+ individual parent calls admin currently makes on every delay day.</div>
+        <div class="card">
+          <div class="card-lbl">Admin Capabilities</div>
+          <div style="font-size:12px;color:var(--t2);">
+            <div style="padding:5px 0;border-bottom:1px solid var(--b1);">📊 All buses on one fleet overview screen</div>
+            <div style="padding:5px 0;border-bottom:1px solid var(--b1);">📢 Mass notification broadcast to all parents</div>
+            <div style="padding:5px 0;border-bottom:1px solid var(--b1);">👨‍👩‍👧 Student + driver manifest management</div>
+            <div style="padding:5px 0;border-bottom:1px solid var(--b1);">🗺️ Route creation and editing tools</div>
+            <div style="padding:5px 0;">📈 Delay pattern analytics and reporting</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="act-btns">
+      <button class="btn btn-o" onclick="showPhase(1,document.querySelectorAll('.nav-btn')[1])">← Back</button>
+      <button class="btn btn-p" onclick="showPhase(3,document.querySelectorAll('.nav-btn')[3])">Next: Prototyping →</button>
+    </div>
+  </div>
+
+  <!-- PHASE 4: PROTOTYPING -->
+  <div class="phase-content" id="phase-3">
+    <div class="card-lbl" style="margin-bottom:12px;">Interactive Hi-Fi Prototype — Parent App</div>
+    <div class="proto-wrap">
+      <div>
+        <div class="screen-nav">
+          <button class="screen-btn active" onclick="showScreen(0,this)">🗺️ Map View</button>
+          <button class="screen-btn" onclick="showScreen(1,this)">⚠️ Delay Alert</button>
+          <button class="screen-btn" onclick="showScreen(2,this)">✅ Boarded</button>
+          <button class="screen-btn" onclick="showScreen(3,this)">👤 Profile</button>
+        </div>
+        <div class="proto-device">
+          <div class="proto-notch"><div class="proto-notch-cut"></div></div>
+
+          <!-- SCREEN 0: MAP -->
+          <div class="proto-screen active" id="ps-0">
+            <div style="background:var(--n);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;"><div><div style="font-size:10px;color:rgba(255,255,255,.4);font-weight:700;">GOOD MORNING, PRIYA</div><div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;color:var(--a);">SAFEROUTE</div></div><div style="width:32px;height:32px;border-radius:50%;background:var(--al);display:flex;align-items:center;justify-content:center;font-size:16px;">🧑‍👧</div></div>
+            <svg id="proto-map" width="214" height="190" viewBox="0 0 214 190" style="display:block;">
+              <rect width="214" height="190" fill="#E4EAF5"/>
+              <line x1="0" y1="95" x2="214" y2="95" stroke="#fff" stroke-width="7"/>
+              <line x1="107" y1="0" x2="107" y2="190" stroke="#fff" stroke-width="7"/>
+              <line x1="0" y1="52" x2="214" y2="52" stroke="#EEF2F9" stroke-width="3"/>
+              <line x1="0" y1="145" x2="214" y2="145" stroke="#EEF2F9" stroke-width="3"/>
+              <line x1="55" y1="0" x2="55" y2="190" stroke="#EEF2F9" stroke-width="3"/>
+              <line x1="162" y1="0" x2="162" y2="190" stroke="#EEF2F9" stroke-width="3"/>
+              <rect x="6" y="6" width="43" height="40" rx="3" fill="#CDD7EB" opacity=".8"/>
+              <rect x="62" y="6" width="38" height="40" rx="3" fill="#CDD7EB" opacity=".8"/>
+              <rect x="113" y="6" width="43" height="40" rx="3" fill="#CDD7EB" opacity=".8"/>
+              <rect x="168" y="6" width="40" height="40" rx="3" fill="#CDD7EB" opacity=".8"/>
+              <rect x="6" y="100" width="43" height="38" rx="3" fill="#CDD7EB" opacity=".8"/>
+              <rect x="62" y="100" width="38" height="38" rx="3" fill="#CDD7EB" opacity=".8"/>
+              <rect x="113" y="100" width="43" height="38" rx="3" fill="#CDD7EB" opacity=".8"/>
+              <rect x="168" y="100" width="40" height="38" rx="3" fill="#CDD7EB" opacity=".8"/>
+              <rect x="6" y="150" width="43" height="34" rx="3" fill="#CDD7EB" opacity=".8"/>
+              <rect x="62" y="150" width="38" height="34" rx="3" fill="#CDD7EB" opacity=".8"/>
+              <rect x="168" y="150" width="40" height="34" rx="3" fill="#CDD7EB" opacity=".8"/>
+              <circle cx="107" cy="52" r="11" fill="#2E6FD4"/>
+              <text x="107" y="57" text-anchor="middle" font-size="10" fill="white" font-weight="900">S</text>
+              <path d="M78 150 Q84 125 90 105 Q98 76 107 63" stroke="#F5A623" stroke-width="2.5" fill="none" stroke-dasharray="5 3"/>
+              <circle class="pr" cx="78" cy="150" r="16" fill="#F5A623"/>
+              <g id="bus-g2"><circle cx="78" cy="150" r="10" fill="#F5A623"/><text x="78" y="154" text-anchor="middle" font-size="10" fill="white" font-weight="900">🚌</text></g>
+              <circle cx="196" cy="155" r="9" fill="#D94F47"/>
+              <text x="196" y="160" text-anchor="middle" font-size="9" fill="white" font-weight="900">H</text>
+            </svg>
+            <div style="background:white;padding:12px 14px;border-top:1px solid var(--b1);">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;">
+                <div><div style="font-size:9px;color:var(--t3);font-weight:800;text-transform:uppercase;">Bus #12 · Aryan</div><div style="font-family:'Barlow Condensed',sans-serif;font-size:34px;font-weight:800;color:var(--n);line-height:1;">8 min</div><div style="font-size:10px;color:var(--t3);">arriving at your stop</div></div>
+                <div style="text-align:right;"><div style="background:#F0FDF4;color:#14532D;font-size:10px;font-weight:800;padding:3px 9px;border-radius:10px;border:1px solid #BBF7D0;">● On Time</div><div style="font-size:10px;color:var(--t3);margin-top:4px;">2 stops away</div><div style="font-size:10px;color:var(--t3);">12 kids on board</div></div>
+              </div>
+            </div>
+            <div style="background:var(--n);display:flex;padding:8px;">
+              <div style="flex:1;text-align:center;"><div style="font-size:18px;">🗺️</div><div style="font-size:8px;color:var(--a);font-weight:800;">Map</div></div>
+              <div style="flex:1;text-align:center;"><div style="font-size:18px;">🔔</div><div style="font-size:8px;color:rgba(255,255,255,.35);">Alerts</div></div>
+              <div style="flex:1;text-align:center;"><div style="font-size:18px;">👤</div><div style="font-size:8px;color:rgba(255,255,255,.35);">Profile</div></div>
+            </div>
+          </div>
+
+          <!-- SCREEN 1: DELAY -->
+          <div class="proto-screen" id="ps-1">
+            <div style="background:#C17A12;padding:20px 14px;text-align:center;"><div style="font-size:40px;margin-bottom:6px;">⚠️</div><div style="font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;color:white;">BUS DELAYED</div><div style="font-size:11px;color:rgba(255,255,255,.8);">Bus #12 running 12 minutes late</div></div>
+            <div style="padding:14px;background:var(--al);border-bottom:1px solid #F5A623;"><div style="font-size:11px;font-weight:800;color:var(--n);margin-bottom:5px;">Reason</div><div style="font-size:11px;color:var(--t2);">Heavy traffic on Wardha Road near Sitabuldi. Driver taking alternate route.</div></div>
+            <div style="padding:14px;background:white;">
+              <div style="font-size:11px;font-weight:800;color:var(--n);margin-bottom:10px;">Updated ETA</div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;"><div><div style="font-size:10px;color:var(--t3);">Original</div><div style="font-size:18px;font-weight:800;color:var(--t3);text-decoration:line-through;">9:15 AM</div></div><div style="font-size:22px;color:var(--t3);">→</div><div><div style="font-size:10px;color:var(--t3);">New ETA</div><div style="font-family:'Barlow Condensed',sans-serif;font-size:30px;font-weight:800;color:var(--r);">9:27 AM</div></div></div>
+              <div style="background:#F0FDF4;border-radius:7px;padding:10px;font-size:10px;color:#14532D;text-align:center;margin-bottom:10px;">✓ School admin informed · Bus still moving</div>
+              <div style="background:var(--n);border-radius:7px;padding:10px;text-align:center;font-size:11px;font-weight:800;color:white;cursor:pointer;">VIEW ON MAP</div>
+            </div>
+            <div style="background:var(--n);display:flex;padding:8px;">
+              <div style="flex:1;text-align:center;"><div style="font-size:18px;">🗺️</div><div style="font-size:8px;color:rgba(255,255,255,.35);">Map</div></div>
+              <div style="flex:1;text-align:center;"><div style="font-size:18px;">🔔</div><div style="font-size:8px;color:var(--a);font-weight:800;">Alerts</div></div>
+              <div style="flex:1;text-align:center;"><div style="font-size:18px;">👤</div><div style="font-size:8px;color:rgba(255,255,255,.35);">Profile</div></div>
+            </div>
+          </div>
+
+          <!-- SCREEN 2: BOARDED -->
+          <div class="proto-screen" id="ps-2">
+            <div style="background:#1A9E6B;padding:28px 14px;text-align:center;"><div style="font-size:56px;">✅</div><div style="font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:800;color:white;margin-top:8px;">ARYAN IS SAFE</div><div style="font-size:11px;color:rgba(255,255,255,.8);margin-top:4px;">Boarded Bus #12 at 9:12 AM</div></div>
+            <div style="padding:16px;background:white;">
+              <div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:14px;margin-bottom:12px;">
+                <div style="font-size:11px;font-weight:800;color:#14532D;margin-bottom:10px;">Boarding Details</div>
+                <div style="font-size:11px;color:var(--t2);margin-bottom:5px;">📍 <strong>Stop:</strong> Kamptee Road (Stop 4)</div>
+                <div style="font-size:11px;color:var(--t2);margin-bottom:5px;">🕐 <strong>Time:</strong> 9:12 AM (On Schedule)</div>
+                <div style="font-size:11px;color:var(--t2);margin-bottom:5px;">🚌 <strong>Bus:</strong> #12 — Suresh Kumar</div>
+                <div style="font-size:11px;color:var(--t2);">👦 <strong>Seat:</strong> 3B (confirmed by driver)</div>
+              </div>
+              <div style="background:var(--bg);border-radius:7px;padding:10px;font-size:10px;color:var(--t3);text-align:center;">Next alert: When bus arrives at DPS Kamptee</div>
+            </div>
+            <div style="background:var(--n);display:flex;padding:8px;">
+              <div style="flex:1;text-align:center;"><div style="font-size:18px;">🗺️</div><div style="font-size:8px;color:rgba(255,255,255,.35);">Map</div></div>
+              <div style="flex:1;text-align:center;"><div style="font-size:18px;">🔔</div><div style="font-size:8px;color:var(--a);font-weight:800;">Alerts</div></div>
+              <div style="flex:1;text-align:center;"><div style="font-size:18px;">👤</div><div style="font-size:8px;color:rgba(255,255,255,.35);">Profile</div></div>
+            </div>
+          </div>
+
+          <!-- SCREEN 3: PROFILE -->
+          <div class="proto-screen" id="ps-3">
+            <div style="background:var(--n);padding:16px;text-align:center;"><div style="width:52px;height:52px;border-radius:50%;background:var(--al);display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 8px;">🧑‍👧</div><div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;color:white;">Priya Sharma</div><div style="font-size:10px;color:rgba(255,255,255,.4);">Parent · DPS Kamptee</div></div>
+            <div style="padding:12px;background:white;">
+              <div style="font-size:9px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Children</div>
+              <div style="display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:7px;padding:10px;margin-bottom:12px;"><div style="font-size:20px;">👦</div><div><div style="font-size:12px;font-weight:800;color:var(--n);">Aryan Sharma</div><div style="font-size:10px;color:var(--t3);">Class 5B · Bus #12 · Stop 4</div></div><div style="margin-left:auto;background:#F0FDF4;color:#14532D;font-size:9px;font-weight:800;padding:2px 7px;border-radius:10px;">Active</div></div>
+              <div style="font-size:9px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Notification Settings</div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--b1);"><div style="font-size:11px;color:var(--n);">Delay alerts</div><div style="width:32px;height:18px;background:var(--g);border-radius:9px;position:relative;"><div style="position:absolute;right:2px;top:2px;width:14px;height:14px;background:white;border-radius:50%;"></div></div></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--b1);"><div style="font-size:11px;color:var(--n);">Boarding confirmations</div><div style="width:32px;height:18px;background:var(--g);border-radius:9px;position:relative;"><div style="position:absolute;right:2px;top:2px;width:14px;height:14px;background:white;border-radius:50%;"></div></div></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;"><div style="font-size:11px;color:var(--n);">Arrival notifications</div><div style="width:32px;height:18px;background:var(--g);border-radius:9px;position:relative;"><div style="position:absolute;right:2px;top:2px;width:14px;height:14px;background:white;border-radius:50%;"></div></div></div>
+            </div>
+            <div style="background:var(--n);display:flex;padding:8px;">
+              <div style="flex:1;text-align:center;"><div style="font-size:18px;">🗺️</div><div style="font-size:8px;color:rgba(255,255,255,.35);">Map</div></div>
+              <div style="flex:1;text-align:center;"><div style="font-size:18px;">🔔</div><div style="font-size:8px;color:rgba(255,255,255,.35);">Alerts</div></div>
+              <div style="flex:1;text-align:center;"><div style="font-size:18px;">👤</div><div style="font-size:8px;color:var(--a);font-weight:800;">Profile</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="flex:1;">
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-lbl">Prototype Notes</div>
+          <div style="font-size:13px;color:var(--t2);line-height:1.75;">Click through all 4 screens to experience the core parent user journeys. Bus marker is animated to simulate real-time GPS movement. This prototype validates UX before writing a single line of backend code.</div>
+        </div>
+        <div class="card">
+          <div class="card-lbl">Key User Journeys</div>
+          <div class="fi"><div class="fi-dot" style="background:var(--a);"></div><div><div class="fi-name">Morning Check</div><div class="fi-desc">Open app → see bus → check ETA → go back inside</div></div><div class="ptag" style="background:#FEF3DC;color:#8B5C00;">Daily</div></div>
+          <div class="fi"><div class="fi-dot" style="background:var(--r);"></div><div><div class="fi-name">Delay Notification</div><div class="fi-desc">Push alert → open app → see reason + new ETA → stay calm</div></div><div class="ptag" style="background:#FFF5F5;color:#991B1B;">Critical</div></div>
+          <div class="fi" style="border:none;"><div class="fi-dot" style="background:var(--g);"></div><div><div class="fi-name">Boarding Confirmed</div><div class="fi-desc">Push alert → child boarded → parent confirmed → zero anxiety</div></div><div class="ptag" style="background:#F0FDF4;color:#14532D;">Key</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="act-btns">
+      <button class="btn btn-o" onclick="showPhase(2,document.querySelectorAll('.nav-btn')[2])">← Back</button>
+      <button class="btn btn-p" onclick="showPhase(4,document.querySelectorAll('.nav-btn')[4])">Next: Tech Stack →</button>
+    </div>
+  </div>
+
+  <!-- PHASE 5: TECH STACK -->
+  <div class="phase-content" id="phase-4">
+    <div class="g2" style="margin-bottom:14px;">
+      <div>
+        <div class="section-title" style="margin-bottom:10px;">Frontend</div>
+        <div class="tech-row"><div class="tech-badge" style="background:#0EA5E9;">RN</div><div><div class="tech-nm">React Native</div><div class="tech-why">Single codebase for iOS + Android parent &amp; driver apps</div></div></div>
+        <div class="tech-row"><div class="tech-badge" style="background:#61DAFB;color:#0A2A6B;">Re</div><div><div class="tech-nm">React.js</div><div class="tech-why">Admin web dashboard — school staff use on desktop</div></div></div>
+        <div class="tech-row"><div class="tech-badge" style="background:#F5A623;color:var(--n);">GM</div><div><div class="tech-nm">Google Maps SDK</div><div class="tech-why">Real-time bus marker, route polylines, ETA calculation</div></div></div>
+        <div class="tech-row"><div class="tech-badge" style="background:#FF6B35;">EX</div><div><div class="tech-nm">Expo + EAS</div><div class="tech-why">Fast builds &amp; OTA updates. No full store re-submissions.</div></div></div>
+        <div class="section-title" style="margin:16px 0 10px;">Infrastructure</div>
+        <div class="tech-row"><div class="tech-badge" style="background:#FF9900;">AW</div><div><div class="tech-nm">AWS EC2 + S3</div><div class="tech-why">Scalable server hosting + media/log storage</div></div></div>
+        <div class="tech-row"><div class="tech-badge" style="background:#FFCA28;color:#333;">FB</div><div><div class="tech-nm">Firebase FCM</div><div class="tech-why">Push notifications to parent phones (iOS + Android)</div></div></div>
+      </div>
+      <div>
+        <div class="section-title" style="margin-bottom:10px;">Backend</div>
+        <div class="tech-row"><div class="tech-badge" style="background:#339933;">NJ</div><div><div class="tech-nm">Node.js + Express</div><div class="tech-why">REST API — GPS ingestion, auth, route &amp; stop management</div></div></div>
+        <div class="tech-row"><div class="tech-badge" style="background:#336791;">PG</div><div><div class="tech-nm">PostgreSQL</div><div class="tech-why">Main DB — students, routes, stops, trip history</div></div></div>
+        <div class="tech-row"><div class="tech-badge" style="background:#DC382D;">Rd</div><div><div class="tech-nm">Redis</div><div class="tech-why">Cache live bus positions. Sub-100ms reads for real-time map.</div></div></div>
+        <div class="tech-row"><div class="tech-badge" style="background:#010101;">Si</div><div><div class="tech-nm">Socket.io</div><div class="tech-why">WebSocket push — bus position to all connected parent apps</div></div></div>
+        <div class="section-title" style="margin:16px 0 10px;">Hardware (Driver Device)</div>
+        <div class="tech-row"><div class="tech-badge" style="background:#4CAF50;">GP</div><div><div class="tech-nm">Android Phone GPS</div><div class="tech-why">Driver's own Android phone — zero hardware cost at MVP</div></div></div>
+        <div class="tech-row"><div class="tech-badge" style="background:#7C3AED;">P2</div><div><div class="tech-nm">IoT GPS Tracker (Phase 2)</div><div class="tech-why">Dedicated OBD tracker for reliability beyond MVP</div></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-lbl">Data Flow Architecture</div>
+      <div style="display:flex;align-items:center;gap:0;overflow-x:auto;padding:6px 0;flex-wrap:nowrap;">
+        <div style="text-align:center;padding:10px 12px;background:var(--bg);border:1px solid var(--b1);border-radius:7px;min-width:90px;flex-shrink:0;"><div style="font-size:20px;">📱</div><div style="font-size:10px;font-weight:800;color:var(--n);margin-top:4px;">Driver App</div><div style="font-size:9px;color:var(--t3);">GPS every 5s</div></div>
+        <div style="padding:0 8px;color:var(--t3);font-size:20px;flex-shrink:0;">→</div>
+        <div style="text-align:center;padding:10px 12px;background:var(--bg);border:1px solid var(--b1);border-radius:7px;min-width:90px;flex-shrink:0;"><div style="font-size:20px;">⚙️</div><div style="font-size:10px;font-weight:800;color:var(--n);margin-top:4px;">Node API</div><div style="font-size:9px;color:var(--t3);">Validates + stores</div></div>
+        <div style="padding:0 8px;color:var(--t3);font-size:20px;flex-shrink:0;">→</div>
+        <div style="text-align:center;padding:10px 12px;background:var(--bg);border:1px solid var(--b1);border-radius:7px;min-width:90px;flex-shrink:0;"><div style="font-size:20px;">⚡</div><div style="font-size:10px;font-weight:800;color:var(--n);margin-top:4px;">Redis Cache</div><div style="font-size:9px;color:var(--t3);">Live position</div></div>
+        <div style="padding:0 8px;color:var(--t3);font-size:20px;flex-shrink:0;">→</div>
+        <div style="text-align:center;padding:10px 12px;background:var(--bg);border:1px solid var(--b1);border-radius:7px;min-width:90px;flex-shrink:0;"><div style="font-size:20px;">🔌</div><div style="font-size:10px;font-weight:800;color:var(--n);margin-top:4px;">Socket.io</div><div style="font-size:9px;color:var(--t3);">Push to parents</div></div>
+        <div style="padding:0 8px;color:var(--t3);font-size:20px;flex-shrink:0;">→</div>
+        <div style="text-align:center;padding:10px 12px;background:var(--bg);border:1px solid var(--b1);border-radius:7px;min-width:90px;flex-shrink:0;"><div style="font-size:20px;">📱</div><div style="font-size:10px;font-weight:800;color:var(--n);margin-top:4px;">Parent App</div><div style="font-size:9px;color:var(--t3);">Live map update</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-lbl">MVP Monthly Cost Estimate</div>
+      <div class="g4" style="margin-bottom:0;">
+        <div class="mtile"><div class="mv">₹0</div><div class="ml">Firebase FCM (free tier)</div></div>
+        <div class="mtile"><div class="mv">₹1,400</div><div class="ml">AWS EC2 t3.small</div></div>
+        <div class="mtile"><div class="mv">₹1,800</div><div class="ml">Google Maps API usage</div></div>
+        <div style="background:var(--n);border-radius:7px;padding:14px;text-align:center;"><div style="font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:800;color:var(--a);">~₹3,200</div><div style="font-size:10px;color:rgba(255,255,255,.45);margin-top:2px;">Total per month (MVP)</div></div>
+      </div>
+    </div>
+    <div class="act-btns">
+      <button class="btn btn-o" onclick="showPhase(3,document.querySelectorAll('.nav-btn')[3])">← Back</button>
+      <button class="btn btn-p" onclick="showPhase(5,document.querySelectorAll('.nav-btn')[5])">Next: Building MVP →</button>
+    </div>
+  </div>
+
+  <!-- PHASE 6: MVP -->
+  <div class="phase-content" id="phase-5">
+    <div class="g2" style="margin-bottom:14px;">
+      <div>
+        <div class="section-title" style="margin-bottom:10px;">MVP Feature Priorities</div>
+        <div class="card">
+          <div class="card-lbl" style="color:#14532D;">✅ Must Have (P0)</div>
+          <div class="fi"><div class="fi-dot" style="background:var(--g);"></div><div><div class="fi-name">Live GPS Bus Tracking</div><div class="fi-desc">Real-time map with 5-second position updates</div></div><div class="ptag" style="background:#F0FDF4;color:#14532D;">P0</div></div>
+          <div class="fi"><div class="fi-dot" style="background:var(--g);"></div><div><div class="fi-name">ETA Calculation</div><div class="fi-desc">Dynamic arrival time from current position + route</div></div><div class="ptag" style="background:#F0FDF4;color:#14532D;">P0</div></div>
+          <div class="fi"><div class="fi-dot" style="background:var(--g);"></div><div><div class="fi-name">Delay Push Notifications</div><div class="fi-desc">Auto-trigger when bus is &gt;5 min behind schedule</div></div><div class="ptag" style="background:#F0FDF4;color:#14532D;">P0</div></div>
+          <div class="fi"><div class="fi-dot" style="background:var(--g);"></div><div><div class="fi-name">Parent App (iOS + Android)</div><div class="fi-desc">Map view, notification center, profile settings</div></div><div class="ptag" style="background:#F0FDF4;color:#14532D;">P0</div></div>
+          <div class="fi" style="border:none;"><div class="fi-dot" style="background:var(--g);"></div><div><div class="fi-name">Driver App</div><div class="fi-desc">Route view, stop manifest, mark-arrived, SOS button</div></div><div class="ptag" style="background:#F0FDF4;color:#14532D;">P0</div></div>
+        </div>
+        <div class="card">
+          <div class="card-lbl" style="color:#8B5C00;">⏳ Should Have (P1)</div>
+          <div class="fi"><div class="fi-dot" style="background:var(--a);"></div><div><div class="fi-name">Boarding Confirmation</div><div class="fi-desc">Driver roll call → "child is safe" alert to parent</div></div><div class="ptag" style="background:#FEF3DC;color:#8B5C00;">P1</div></div>
+          <div class="fi"><div class="fi-dot" style="background:var(--a);"></div><div><div class="fi-name">Admin Web Dashboard</div><div class="fi-desc">Fleet overview, mass notification, route management</div></div><div class="ptag" style="background:#FEF3DC;color:#8B5C00;">P1</div></div>
+          <div class="fi" style="border:none;"><div class="fi-dot" style="background:var(--a);"></div><div><div class="fi-name">WhatsApp Fallback</div><div class="fi-desc">Twilio WhatsApp delay alert if push fails</div></div><div class="ptag" style="background:#FEF3DC;color:#8B5C00;">P1</div></div>
+        </div>
+        <div class="card">
+          <div class="card-lbl" style="color:#1D4ED8;">🔮 Future (P2)</div>
+          <div class="fi"><div class="fi-dot" style="background:var(--bl);"></div><div><div class="fi-name">In-Bus Camera Feed</div><div class="fi-desc">Live cabin video for school authorities</div></div><div class="ptag" style="background:#EFF6FF;color:#1D4ED8;">P2</div></div>
+          <div class="fi"><div class="fi-dot" style="background:var(--bl);"></div><div><div class="fi-name">RFID Smart Card</div><div class="fi-desc">Auto-detect boarding — swipe = parent notified instantly</div></div><div class="ptag" style="background:#EFF6FF;color:#1D4ED8;">P2</div></div>
+          <div class="fi" style="border:none;"><div class="fi-dot" style="background:var(--bl);"></div><div><div class="fi-name">AI Delay Prediction</div><div class="fi-desc">ML predicts delays 20 min ahead from traffic API</div></div><div class="ptag" style="background:#EFF6FF;color:#1D4ED8;">P2</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="section-title" style="margin-bottom:10px;">Success Metrics</div>
+        <div class="card">
+          <div class="card-lbl">Target KPIs — Week 12</div>
+          <div class="g2" style="gap:10px;margin-bottom:0;">
+            <div class="mtile"><div class="mv">1</div><div class="ml">Pilot school live</div></div>
+            <div class="mtile"><div class="mv">50+</div><div class="ml">Active parent users</div></div>
+            <div class="mtile"><div class="mv">&lt;3s</div><div class="ml">GPS update latency</div></div>
+            <div class="mtile"><div class="mv">4.5★</div><div class="ml">Parent satisfaction</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-lbl">Revenue Model — SaaS billed to schools</div>
+          <div style="background:var(--bg);border-radius:7px;padding:12px;border:1px solid var(--b1);margin-bottom:8px;"><div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-weight:800;font-size:13px;color:var(--n);">Starter</div><div style="font-size:10px;color:var(--t3);">Up to 3 buses · 150 students</div></div><div style="font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;color:var(--n);">₹2,999<span style="font-size:11px;font-weight:400;color:var(--t3);">/mo</span></div></div></div>
+          <div style="background:var(--n);border-radius:7px;padding:12px;margin-bottom:8px;"><div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-weight:800;font-size:13px;color:var(--a);">Growth ★</div><div style="font-size:10px;color:rgba(255,255,255,.45);">Up to 10 buses · 500 students</div></div><div style="font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;color:var(--a);">₹7,499<span style="font-size:11px;font-weight:400;color:rgba(255,255,255,.4);">/mo</span></div></div></div>
+          <div style="background:var(--bg);border-radius:7px;padding:12px;border:1px solid var(--b1);"><div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-weight:800;font-size:13px;color:var(--n);">Enterprise</div><div style="font-size:10px;color:var(--t3);">Unlimited buses · Custom integrations</div></div><div style="font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;color:var(--n);">Custom</div></div></div>
+        </div>
+        <div class="card">
+          <div class="card-lbl">Launch Checklist</div>
+          <div style="font-size:12px;">
+            <div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--b1);align-items:center;"><span style="color:var(--g);font-weight:900;font-size:14px;">✓</span><div>Play Store + App Store dev accounts ready</div></div>
+            <div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--b1);align-items:center;"><span style="color:var(--g);font-weight:900;font-size:14px;">✓</span><div>GPS load test with real Android driver device</div></div>
+            <div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--b1);align-items:center;"><span style="color:var(--g);font-weight:900;font-size:14px;">✓</span><div>Load test: 100 concurrent parent socket connections</div></div>
+            <div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--b1);align-items:center;"><span style="color:var(--a);font-weight:900;font-size:14px;">⏳</span><div>MOU signed with 1 pilot school in Nagpur</div></div>
+            <div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--b1);align-items:center;"><span style="color:var(--a);font-weight:900;font-size:14px;">⏳</span><div>Driver onboarding training session (1 hour)</div></div>
+            <div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--b1);align-items:center;"><span style="color:var(--a);font-weight:900;font-size:14px;">⏳</span><div>Parent WhatsApp onboarding group created</div></div>
+            <div style="display:flex;gap:8px;padding:6px 0;align-items:center;"><span style="color:var(--r);font-weight:900;font-size:14px;">○</span><div>Privacy policy + data handling terms (legal)</div></div>
+          </div>
+        </div>
+        <div class="card" style="background:var(--n);border-color:var(--n);">
+          <div style="font-size:10px;color:rgba(255,255,255,.4);font-weight:800;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Break-even Analysis</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.7);line-height:1.75;">At <strong style="color:var(--a);">₹2,999/month Starter</strong>, you need just <strong style="color:var(--a);">2 schools</strong> to cover infra costs. At 5 schools you're making <strong style="color:var(--a);">₹11,795/month</strong> profit. Nagpur alone has 200+ CBSE schools — the market is massive and untapped at this price point.</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--n);border-radius:var(--radius);padding:24px;margin-bottom:14px;border-left:4px solid var(--a);display:flex;align-items:center;gap:22px;">
+      <div style="font-size:48px;flex-shrink:0;">🚀</div>
+      <div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;color:var(--a);text-transform:uppercase;letter-spacing:.5px;">You're Ready to Build SafeRoute</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.7);margin-top:5px;line-height:1.7;">You have the plan, wireframes, tech stack, and MVP scope locked. <strong style="color:var(--a);">Next action this week:</strong> Set up your Node.js + PostgreSQL boilerplate and ping 3 Nagpur school admins for a pilot conversation. The problem is real — the ITCH score of 75.6 proves it.</div>
+      </div>
+    </div>
+
+    <div class="act-btns">
+      <button class="btn btn-o" onclick="showPhase(4,document.querySelectorAll('.nav-btn')[4])">← Back</button>
+      <button class="btn btn-p" onclick="showPhase(0,document.querySelectorAll('.nav-btn')[0])">↩ Restart from Phase 1</button>
+    </div>
+  </div>
+
+  </div><!-- end content-wrap -->
+</main>
+
+<script>
+const phaseHeaders=[
+  {num:'1',title:'Planning',sub:'Problem analysis, personas & market opportunity',tag:'Week 0'},
+  {num:'2',title:'Implementation Plan',sub:'Sprint roadmap, milestones & resource allocation',tag:'Weeks 1–12'},
+  {num:'3',title:'Wireframing',sub:'Low-fidelity screen blueprints for all user types',tag:'Week 1'},
+  {num:'4',title:'Prototyping',sub:'Interactive hi-fi prototype — parent app',tag:'Week 2'},
+  {num:'5',title:'Tech Stack',sub:'Architecture decisions, tools & cost estimate',tag:'Week 1'},
+  {num:'6',title:'Building MVP',sub:'Feature priorities, metrics, pricing & launch checklist',tag:'Week 3–12'},
+];
+function showPhase(idx,btn){
+  document.querySelectorAll('.phase-content').forEach(p=>p.classList.remove('active'));
+  document.getElementById('phase-'+idx).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  const h=phaseHeaders[idx];
+  document.getElementById('ph-num').textContent=h.num;
+  document.getElementById('ph-title').textContent=h.title;
+  document.getElementById('ph-sub').textContent=h.sub;
+  document.getElementById('ph-tag').textContent=h.tag;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function showWF(idx,btn){
+  document.querySelectorAll('.wf-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('wf-'+idx).classList.add('active');
+  document.querySelectorAll('.wf-t').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+}
+function showScreen(idx,btn){
+  document.querySelectorAll('.proto-screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('ps-'+idx).classList.add('active');
+  document.querySelectorAll('.screen-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+}
+// Bus animation
+let busY=150,busDir=-1;
+setInterval(()=>{
+  busY+=busDir*1.4;
+  if(busY<104){busDir=1;}
+  if(busY>150){busDir=-1;busY=150;}
+  const offset=busY-150;
+  const bg=document.getElementById('bus-g');
+  const bg2=document.getElementById('bus-g2');
+  if(bg)bg.setAttribute('transform',`translate(0,${offset})`);
+  if(bg2)bg2.setAttribute('transform',`translate(0,${offset})`);
+},60);
+</script>
+</body>
+</html>
